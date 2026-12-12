@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.dowonsd.erp'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.dowonsd.erp"
+        minSdk 29          // 안드로이드 10 이상
+        targetSdk 35
+        // 새 버전을 배포할 때마다 versionCode는 1씩 올리고 versionName도 바꿔 주세요.
+        versionCode 1
+        versionName "1.0.0"
+
+        // ===== 앱 설정: 주소가 바뀌면 여기만 고치면 돼요 =====
+        buildConfigField "String", "START_URL", '"https://erp-fish.vercel.app/login"'
+        buildConfigField "String", "APP_HOST", '"erp-fish.vercel.app"'
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv("KEYSTORE_FILE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS") ?: "dowon-erp"
+                keyPassword System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("KEYSTORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}
